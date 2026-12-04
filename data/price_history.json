@@ -7561,6 +7561,43 @@
         "price": 774,
         "airline": "Air Premia"
       }
+    },
+    {
+      "timestamp": "2026-12-04T13:18:51.891598+00:00",
+      "origin": "LAX",
+      "destination": "ICN",
+      "results": [
+        {
+          "depart": "2027-04-03",
+          "return": "2027-04-17",
+          "price": 784,
+          "airline": "Air Premia"
+        },
+        {
+          "depart": "2027-04-03",
+          "return": "2027-04-18",
+          "price": 784,
+          "airline": "Air Premia"
+        },
+        {
+          "depart": "2027-04-04",
+          "return": "2027-04-18",
+          "price": null,
+          "airline": null
+        },
+        {
+          "depart": "2027-04-08",
+          "return": "2027-04-24",
+          "price": 734,
+          "airline": "Air Premia"
+        }
+      ],
+      "cheapest": {
+        "depart": "2027-04-08",
+        "return": "2027-04-24",
+        "price": 734,
+        "airline": "Air Premia"
+      }
     }
   ]
 }
