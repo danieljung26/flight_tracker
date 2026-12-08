@@ -7783,6 +7783,43 @@
         "price": 774,
         "airline": "Air Premia"
       }
+    },
+    {
+      "timestamp": "2026-12-08T01:43:04.101529+00:00",
+      "origin": "LAX",
+      "destination": "ICN",
+      "results": [
+        {
+          "depart": "2027-04-01",
+          "return": "2027-04-17",
+          "price": 959,
+          "airline": "Air Premia"
+        },
+        {
+          "depart": "2027-04-02",
+          "return": "2027-04-17",
+          "price": 956,
+          "airline": "Cathay Pacific"
+        },
+        {
+          "depart": "2027-04-02",
+          "return": "2027-04-18",
+          "price": 906,
+          "airline": "Cathay Pacific"
+        },
+        {
+          "depart": "2027-04-03",
+          "return": "2027-04-17",
+          "price": 932,
+          "airline": "China Eastern"
+        }
+      ],
+      "cheapest": {
+        "depart": "2027-04-02",
+        "return": "2027-04-18",
+        "price": 906,
+        "airline": "Cathay Pacific"
+      }
     }
   ]
 }
