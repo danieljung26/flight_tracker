@@ -7968,6 +7968,43 @@
         "price": 774,
         "airline": "Air Premia"
       }
+    },
+    {
+      "timestamp": "2026-12-12T05:38:39.094952+00:00",
+      "origin": "LAX",
+      "destination": "ICN",
+      "results": [
+        {
+          "depart": "2027-04-23",
+          "return": "2027-05-09",
+          "price": 774,
+          "airline": "Air Premia"
+        },
+        {
+          "depart": "2027-04-24",
+          "return": "2027-05-08",
+          "price": 822,
+          "airline": "China Southern"
+        },
+        {
+          "depart": "2027-04-24",
+          "return": "2027-05-09",
+          "price": 822,
+          "airline": "China Southern"
+        },
+        {
+          "depart": "2027-04-25",
+          "return": "2027-05-09",
+          "price": 822,
+          "airline": "China Southern"
+        }
+      ],
+      "cheapest": {
+        "depart": "2027-04-23",
+        "return": "2027-05-09",
+        "price": 774,
+        "airline": "Air Premia"
+      }
     }
   ]
 }
