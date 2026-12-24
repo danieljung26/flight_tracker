@@ -1,9 +1,14 @@
 # flight_tracker
 
-Tracks LAX → ICN (Seoul) round-trip flight prices for April 2027 and emails
-you the cheapest fare found, several times a day.
+Price trackers that run on a schedule via GitHub Actions and email the
+cheapest price found. Currently two:
 
-## How it works
+1. **Flight tracker** — LAX → ICN (Seoul) round-trip, April 2027. Currently
+   **disabled** (workflow manually turned off after the trip was booked).
+2. **Shoe tracker** — Mizuno Wave Rebellion Flash 3, men's size 10.5,
+   across Running Warehouse, Amazon, and Mizuno's own store.
+
+## Flight tracker
 
 - `scripts/track_flight.py` builds every (departure date, return date) pair
   in April 2027 where the trip is 14-16 days long and the return lands on a
@@ -22,24 +27,13 @@ you the cheapest fare found, several times a day.
   schedule).
 - `.github/workflows/flight_price_tracker.yml` runs this on a schedule
   (twice a day, 12 hours apart) via GitHub Actions, and commits the updated
-  history file back to the repo.
+  history file back to the repo. **The workflow is currently disabled** —
+  re-enable it under the Actions tab if you want to track another trip.
 - That's 4 dates × 2 runs/day = 8 searches/day (~240/month), comfortably
   within SerpApi's free tier (250 searches/month).
 - Prices are Google Flights' listed fare price as-is — baggage inclusion
   varies by airline/fare class and isn't filtered on, so check what's
   included at checkout before booking.
-
-## Setup
-
-Add these repository secrets under **Settings → Secrets and variables →
-Actions**:
-
-| Secret | Description |
-| --- | --- |
-| `SERPAPI_KEY` | API key from [serpapi.com](https://serpapi.com) (free tier: 250 searches/month, which the default schedule/rotation is tuned to fit) |
-| `EMAIL_ADDRESS` | Gmail address to send the report from |
-| `EMAIL_APP_PASSWORD` | A [Gmail App Password](https://myaccount.google.com/apppasswords) for that address (not your normal password) |
-| `EMAIL_TO` | (optional) Address to send reports to — defaults to `EMAIL_ADDRESS` |
 
 Optional environment overrides (edit the workflow or script defaults):
 
@@ -47,15 +41,49 @@ Optional environment overrides (edit the workflow or script defaults):
 - `DESTINATION` (default `ICN`)
 - `MIN_TRIP_DAYS` / `MAX_TRIP_DAYS` (default `14` / `16`)
 
-## Running manually
+Run manually: `python scripts/track_flight.py`
+
+## Shoe tracker
+
+- `scripts/track_shoe.py` searches SerpApi's Google Shopping engine for
+  `SHOE_QUERY` (default `"Mizuno Wave Rebellion Flash 3 Men's Size 10.5"`),
+  keeps only listings whose `source` matches Running Warehouse, Amazon, or
+  Mizuno (see `ALLOWED_RETAILERS`), and picks the cheapest. Results append
+  to `data/shoe_price_history.json`, and the email reports the cheapest
+  price this check plus the cheapest ever recorded, flagging new lows.
+- `.github/workflows/shoe_price_tracker.yml` runs this twice a day (12
+  hours apart) via GitHub Actions and commits the updated history file.
+  One SerpApi search per run covers all three retailers at once, so this
+  uses only ~60 searches/month.
+- Google Shopping doesn't reliably expose exact shoe size per listing, so
+  "size 10.5" in the query is a hint to the search, not a guaranteed
+  filter — always confirm size and availability on the retailer's page
+  before buying.
+
+Optional environment override: `SHOE_QUERY` (the search text sent to
+Google Shopping).
+
+Run manually: `python scripts/track_shoe.py`
+
+## Setup (shared by both trackers)
+
+Add these repository secrets under **Settings → Secrets and variables →
+Actions**:
+
+| Secret | Description |
+| --- | --- |
+| `SERPAPI_KEY` | API key from [serpapi.com](https://serpapi.com) (free tier: 250 searches/month) |
+| `EMAIL_ADDRESS` | Gmail address to send the report from |
+| `EMAIL_APP_PASSWORD` | A [Gmail App Password](https://myaccount.google.com/apppasswords) for that address (not your normal password) |
+| `EMAIL_TO` | (optional) Address to send reports to — defaults to `EMAIL_ADDRESS` |
 
 ```bash
 pip install -r requirements.txt
 export SERPAPI_KEY=...
 export EMAIL_ADDRESS=...
 export EMAIL_APP_PASSWORD=...
-python scripts/track_flight.py
+python scripts/track_flight.py   # or scripts/track_shoe.py
 ```
 
-You can also trigger a run on demand from the **Actions** tab via
+You can also trigger either workflow on demand from the **Actions** tab via
 "Run workflow" (workflow_dispatch).
