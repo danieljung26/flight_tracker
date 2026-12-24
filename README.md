@@ -46,21 +46,25 @@ Run manually: `python scripts/track_flight.py`
 ## Shoe tracker
 
 - `scripts/track_shoe.py` searches SerpApi's Google Shopping engine for
-  `SHOE_QUERY` (default `"Mizuno Wave Rebellion Flash 3 Men's Size 10.5"`)
-  and picks whichever listing is cheapest — no retailer allow-list, so it
-  catches deals anywhere Google Shopping surfaces (Mizuno's own store,
-  Amazon, Running Warehouse, Fleet Feet, Zappos, etc). Results append to
-  `data/shoe_price_history.json`, and the email reports the cheapest
-  price this check plus the cheapest ever recorded (each with the
-  retailer name), flagging new lows.
+  `SHOE_QUERY` (default `"Mizuno Wave Rebellion Flash 3 Men's Size 10.5"`),
+  keeps only listings whose `source` matches a known, trustworthy
+  retailer (see `ALLOWED_RETAILERS`: Mizuno, Amazon, Running Warehouse,
+  Fleet Feet, Zappos, Holabird Sports, The Shoe Collective, Road Runner
+  Sports, Dick's Sporting Goods, REI, Backcountry), and picks the
+  cheapest. An earlier version had no retailer filter, which surfaced an
+  unverified third-party listing at an implausibly low price — the
+  allow-list trades a bit of coverage for only buying from stores you'd
+  actually trust. Results append to `data/shoe_price_history.json`, and
+  the email reports the cheapest price this check plus the cheapest ever
+  recorded (each with the retailer name), flagging new lows.
 - `.github/workflows/shoe_price_tracker.yml` runs this twice a day (12
   hours apart) via GitHub Actions and commits the updated history file.
-  One SerpApi search per run, so this uses only ~60 searches/month.
-- Since there's no retailer filter, always check that the store in the
-  email looks legitimate before buying. Google Shopping also doesn't
-  reliably expose exact shoe size per listing, so "size 10.5" in the
-  query is a hint to the search, not a guaranteed filter — always confirm
-  size and availability on the retailer's page before buying.
+  One SerpApi search per run covers every retailer at once, so this uses
+  only ~60 searches/month.
+- Google Shopping doesn't reliably expose exact shoe size per listing, so
+  "size 10.5" in the query is a hint to the search, not a guaranteed
+  filter — always confirm size and availability on the retailer's page
+  before buying.
 
 Optional environment override: `SHOE_QUERY` (the search text sent to
 Google Shopping).
