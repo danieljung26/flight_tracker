@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check Mizuno Wave Rebellion Flash 3 (men's size 10.5) prices across
-Running Warehouse, Amazon, and Mizuno's own store via SerpApi's Google
-Shopping engine, record them, and email the cheapest price found.
+"""Check Mizuno Wave Rebellion Flash 3 (men's size 10.5) prices via
+SerpApi's Google Shopping engine, record them, and email the cheapest
+price found across whichever retailer lists it.
 
 Required environment variables:
     SERPAPI_KEY        API key from https://serpapi.com
@@ -13,9 +13,12 @@ Optional:
     SHOE_QUERY          Search query, default
                          "Mizuno Wave Rebellion Flash 3 Men's Size 10.5"
 
-Google Shopping doesn't reliably expose exact size per listing, so the size
-in the query is a hint to the search, not a guaranteed filter -- always
-confirm size/availability on the retailer's page before buying.
+No retailer allow-list -- the cheapest listing Google Shopping returns
+wins, whichever store it's from, so always check the retailer and listing
+look legitimate before buying. Google Shopping also doesn't reliably
+expose exact size per listing, so the size in the query is a hint to the
+search, not a guaranteed filter -- always confirm size/availability on the
+retailer's page before buying.
 """
 import json
 import os
@@ -33,15 +36,6 @@ HISTORY_PATH = Path(__file__).resolve().parent.parent / "data" / "shoe_price_his
 
 SHOE_QUERY = os.environ.get("SHOE_QUERY", "Mizuno Wave Rebellion Flash 3 Men's Size 10.5")
 
-# Only listings from these retailers are considered. Matched against the
-# Google Shopping result's "source" field, case-insensitive substring match.
-ALLOWED_RETAILERS = ["running warehouse", "amazon", "mizuno"]
-
-
-def matches_allowed_retailer(source):
-    source_lower = (source or "").lower()
-    return any(name in source_lower for name in ALLOWED_RETAILERS)
-
 
 def parse_price(extracted_price, price_str):
     if isinstance(extracted_price, (int, float)):
@@ -55,7 +49,7 @@ def parse_price(extracted_price, price_str):
 
 def fetch_cheapest(api_key):
     """Returns {"price": ..., "source": ..., "title": ..., "link": ...} for
-    the cheapest matching listing, or None if none was found."""
+    the cheapest listing, or None if none was found."""
     params = {
         "engine": "google_shopping",
         "q": SHOE_QUERY,
@@ -69,8 +63,6 @@ def fetch_cheapest(api_key):
 
     candidates = []
     for item in payload.get("shopping_results", []):
-        if not matches_allowed_retailer(item.get("source")):
-            continue
         price = parse_price(item.get("extracted_price"), item.get("price"))
         if price is None:
             continue
@@ -148,7 +140,6 @@ def main():
 
     lines = [
         f"Tracking: {SHOE_QUERY}",
-        f"Retailers checked: {', '.join(ALLOWED_RETAILERS)}",
         "",
     ]
     if cheapest_this_run:
@@ -160,10 +151,7 @@ def main():
         if cheapest_this_run.get("link"):
             lines.append(f"  {cheapest_this_run['link']}")
     else:
-        lines.append(
-            "No matching listing found this check"
-            " (Running Warehouse / Amazon / Mizuno)."
-        )
+        lines.append("No listing found this check.")
     if all_time_cheapest:
         lines.append("")
         lines.append(
@@ -173,8 +161,9 @@ def main():
 
     lines.append("")
     lines.append(
-        "(Google Shopping doesn't reliably filter by exact size -- always"
-        " confirm size 10.5 is in stock on the retailer's page before buying.)"
+        "(This is the cheapest listing Google Shopping returned from any"
+        " retailer -- verify the store is legitimate and size 10.5 is in"
+        " stock before buying.)"
     )
 
     if is_new_record:
