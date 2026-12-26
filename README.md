@@ -1,12 +1,13 @@
 # flight_tracker
 
 Price trackers that run on a schedule via GitHub Actions and email the
-cheapest price found. Currently two:
+cheapest price found. Currently three:
 
 1. **Flight tracker** — LAX → ICN (Seoul) round-trip, April 2027. Currently
    **disabled** (workflow manually turned off after the trip was booked).
 2. **Shoe tracker** — Mizuno Wave Rebellion Flash 3, men's size 10.5,
    across Running Warehouse, Amazon, and Mizuno's own store.
+3. **Garmin tracker** — Garmin Forerunner 265, 46mm, Black.
 
 ## Flight tracker
 
@@ -71,7 +72,26 @@ Google Shopping).
 
 Run manually: `python scripts/track_shoe.py`
 
-## Setup (shared by both trackers)
+## Garmin tracker
+
+- `scripts/track_garmin.py` follows the same pattern as the shoe tracker:
+  searches SerpApi's Google Shopping engine for `GARMIN_QUERY` (default
+  `"Garmin Forerunner 265 46mm Black"`), keeps only listings whose
+  `source` matches a known retailer (see `ALLOWED_RETAILERS`: Garmin,
+  Amazon, Best Buy, Walmart, Target, REI, Dick's Sporting Goods, Costco),
+  and picks the cheapest. Results append to `data/garmin_price_history.json`,
+  and the email reports the cheapest price this check plus the cheapest
+  ever recorded, flagging new lows.
+- `.github/workflows/garmin_price_tracker.yml` runs this twice a day (12
+  hours apart) via GitHub Actions and commits the updated history file.
+  One SerpApi search per run, so this uses only ~60 searches/month.
+
+Optional environment override: `GARMIN_QUERY` (the search text sent to
+Google Shopping).
+
+Run manually: `python scripts/track_garmin.py`
+
+## Setup (shared by all trackers)
 
 Add these repository secrets under **Settings → Secrets and variables →
 Actions**:
@@ -88,7 +108,7 @@ pip install -r requirements.txt
 export SERPAPI_KEY=...
 export EMAIL_ADDRESS=...
 export EMAIL_APP_PASSWORD=...
-python scripts/track_flight.py   # or scripts/track_shoe.py
+python scripts/track_flight.py   # or scripts/track_shoe.py / scripts/track_garmin.py
 ```
 
 You can also trigger either workflow on demand from the **Actions** tab via
