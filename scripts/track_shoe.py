@@ -144,6 +144,10 @@ def main():
         cheapest_this_run = None
 
     history = load_history()
+
+    prior_cheapest = [run["cheapest"] for run in history["runs"] if run.get("cheapest")]
+    prior_record = min(prior_cheapest, key=lambda c: c["price"]) if prior_cheapest else None
+
     run_timestamp = datetime.now(timezone.utc).isoformat()
     history["runs"].append(
         {
@@ -154,13 +158,14 @@ def main():
     )
     save_history(history)
 
-    past_cheapest = [run["cheapest"] for run in history["runs"] if run.get("cheapest")]
-    all_time_cheapest = min(past_cheapest, key=lambda c: c["price"]) if past_cheapest else None
-
     is_new_record = bool(
         cheapest_this_run
-        and all_time_cheapest
-        and all_time_cheapest["price"] == cheapest_this_run["price"]
+        and (prior_record is None or cheapest_this_run["price"] < prior_record["price"])
+    )
+    all_time_cheapest = (
+        cheapest_this_run
+        if is_new_record
+        else (prior_record if prior_record is not None else cheapest_this_run)
     )
 
     lines = [

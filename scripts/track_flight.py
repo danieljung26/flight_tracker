@@ -163,6 +163,10 @@ def main():
         min(valid_results, key=lambda r: r["price"]) if valid_results else None
     )
 
+    # All-time cheapest across every run recorded before this one.
+    prior_cheapest = [run["cheapest"] for run in history["runs"] if run.get("cheapest")]
+    prior_record = min(prior_cheapest, key=lambda c: c["price"]) if prior_cheapest else None
+
     run_timestamp = datetime.now(timezone.utc).isoformat()
     history["runs"].append(
         {
@@ -175,9 +179,15 @@ def main():
     )
     save_history(history)
 
-    # All-time cheapest across every run ever recorded.
-    past_cheapest = [run["cheapest"] for run in history["runs"] if run.get("cheapest")]
-    all_time_cheapest = min(past_cheapest, key=lambda c: c["price"]) if past_cheapest else None
+    is_new_record = bool(
+        cheapest_this_run
+        and (prior_record is None or cheapest_this_run["price"] < prior_record["price"])
+    )
+    all_time_cheapest = (
+        cheapest_this_run
+        if is_new_record
+        else (prior_record if prior_record is not None else cheapest_this_run)
+    )
 
     # Cheapest seen so far today (UTC).
     today = date.today().isoformat()
@@ -187,12 +197,6 @@ def main():
         if run.get("cheapest") and run["timestamp"].startswith(today)
     ]
     todays_cheapest = min(todays_prices, key=lambda c: c["price"]) if todays_prices else None
-
-    is_new_record = bool(
-        cheapest_this_run
-        and all_time_cheapest
-        and all_time_cheapest["price"] == cheapest_this_run["price"]
-    )
 
     lines = [
         f"{ORIGIN} -> {DESTINATION} round-trip, April {YEAR}",
